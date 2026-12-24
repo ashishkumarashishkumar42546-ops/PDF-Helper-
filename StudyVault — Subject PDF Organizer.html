@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyVault — Subject PDF Organizer</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --primary-soft: #e8eff8;
+      --accent: #b45309;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --star: #d97706;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --sidebar-w: 264px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+    }
+
+    .nav-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .icon-btn-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn-sm:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8.5px 10px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-item.active .nav-count {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: #c7d7eb;
+    }
+
+    .folder-row {
+      display: flex;
+      align-items: center;
+      border-radius: var(--radius-sm);
+      margin-bottom: 2px;
+    }
+
+    .folder-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .folder-row.active {
+      background: var(--primary-soft);
+    }
+
+    .folder-row .nav-item {
+      margin-bottom: 0;
+      background: transparent;
+      padding-right: 4px;
+    }
+
+    .folder-actions {
+      display: flex;
+      align-items: center;
+      padding-right: 4px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .folder-row:hover .folder-actions,
+    .folder-row.active .folder-actions {
+      opacity: 1;
+    }
+
+    .btn-new-folder {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-new-folder:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .storage-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .storage-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .status-dot.memory {
+      background: #d97706;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8.5px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7.5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .content-wrap {
+      padding: 20px 24px 36px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8.5px 12px 8.5px 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .sort-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dropzone-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropzone-text {
+      text-align: left;
+    }
+
+    .dropzone-text strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .dropzone-text span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* PDF Grid */
+    .pdf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .pdf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .pdf-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pdf-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-btn:hover {
+      background: var(--surface-alt);
+      color: var(--star);
+    }
+
+    .star-btn.starred {
+      color: var(--star);
+    }
+
+    .pdf-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 6px;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .pdf-title:hover {
+      color: var(--primary);
+    }
+
+    .pdf-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .folder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-open-pdf {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-open-pdf:hover {
+      background: #d7e5f5;
+    }
+
+    /* List View */
+    .pdf-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    .pdf-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pdf-table td {
+      padding: 10px 14px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .pdf-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pdf-table tr:hover td {
+      background: #f9fbfd;
+    }
+
+    .list-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .list-name-cell:hover {
+      color: var(--primary);
+    }
+
+    .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Backdrop & Modals */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 25;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: popIn 0.14s ease-out;
+    }
+
+    .modal-card.viewer-modal {
+      max-width: 960px;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+    }
+
+    .viewer-body {
+      flex: 1;
+      padding: 0;
+      background: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .viewer-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      margin-bottom: 14px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      transition: transform 0.12s;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.selected {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #ffffff inset;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 780px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .topbar {
+        padding: 10px 14px;
+      }
+
+      .content-wrap {
+        padding: 14px 14px 28px;
+      }
+
+      .folder-actions {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>StudyVault</h1>
+          <p>Subject PDF Organizer</p>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <button id="navAll" type="button" class="nav-item active">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span class="nav-label">All PDFs</span>
+          <span id="countAll" class="nav-count">0</span>
+        </button>
+
+        <button id="navStarred" type="button" class="nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="nav-label">Important / Starred</span>
+          <span id="countStarred" class="nav-count">0</span>
+        </button>
+
+        <div class="nav-section-header">
+          <span>Subjects / Folders</span>
+          <button id="btnAddFolderTop" type="button" class="icon-btn-sm" title="New Folder" aria-label="Create new folder">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="folderList"></div>
+
+        <button id="btnNewFolder" type="button" class="btn-new-folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Subject Folder
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="storage-row">
+          <span>Total Folders</span>
+          <strong id="statFolders">0</strong>
+        </div>
+        <div class="storage-row">
+          <span>Total PDFs</span>
+          <strong id="statFiles">0</strong>
+        </div>
+        <div class="storage-row">
+          <span>Storage Used</span>
+          <strong id="statSize">0 KB</strong>
+        </div>
+        <div class="storage-status">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusLabel">Saved locally in browser</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Toggle folders menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h2 id="pageTitle" class="page-title">All PDFs</h2>
+        </div>
+
+        <div class="topbar-actions">
+          <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+          <button id="btnUploadPdf" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Add PDF
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search PDF notes by name...">
+          </div>
+
+          <select id="sortSelect" class="sort-select" aria-label="Sort PDFs">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="size">Largest First</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="View layout">
+            <button id="btnGridView" type="button" class="view-btn active" title="Grid view" aria-label="Grid view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </button>
+            <button id="btnListView" type="button" class="view-btn" title="List view" aria-label="List view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div id="dropzone" class="dropzone" role="button" tabindex="0">
+          <div class="dropzone-inner">
+            <div class="dropzone-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-text">
+              <strong id="dropzoneTitle">Drop PDF files here, or click to browse</strong>
+              <span id="dropzoneSubtitle">Files will be saved in the selected subject folder.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Container -->
+        <div id="fileContainer"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Folder Create / Rename Modal -->
+  <div id="folderModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="folderModalTitle">New Subject Folder</h3>
+        <button id="closeFolderModal" type="button" class="icon-btn-sm" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="folderForm">
+        <div class="modal-body">
+          <label class="field-label" for="folderNameInput">Subject / Folder Name</label>
+          <input id="folderNameInput" class="text-input" type="text" placeholder="e.g., Computer, History, Polity..." maxlength="40" required>
+
+          <span class="field-label">Folder Color</span>
+          <div id="colorPicker" class="color-row"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelFolderModal" type="button" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PDF Edit (Rename / Move) Modal -->
+  <div id="pdfEditModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pdfEditTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="pdfEditTitle">Edit PDF Details</h3>
+        <button id="closePdfEditModal" type="button" class="icon-btn-sm" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="pdfEditForm">
+        <div class="modal-body">
+          <label class="field-label" for="pdfNameInput">File Name</label>
+          <input id="pdfNameInput" class="text-input" type="text" maxlength="120" required>
+
+          <label class="field-label" for="pdfFolderSelect">Subject Folder</label>
+          <select id="pdfFolderSelect" class="select-input"></select>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelPdfEditModal" type="button" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Delete</h3>
+        <button id="closeConfirmModal" type="button" class="icon-btn-sm" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin: 0; font-size: 14px; color: #334155;"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelConfirmBtn" type="button" class="btn-secondary">Cancel</button>
+        <button id="okConfirmBtn" type="button" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Viewer Modal -->
+  <div id="viewerModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="modal-card viewer-modal">
+      <div class="modal-header">
+        <h3 id="viewerTitle">PDF Preview</h3>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="viewerDownloadBtn" type="button" class="btn-secondary">Download</button>
+          <button id="closeViewerModal" type="button" class="icon-btn-sm" aria-label="Close viewer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="viewer-body">
+        <iframe id="viewerFrame" class="viewer-frame" title="PDF document preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DB_NAME = 'StudyVaultDB_v1';
+      var DB_VERSION = 1;
+      var FOLDER_COLORS = [
+        '#1e3a5f', '#2563eb', '#0891b2', '#059669',
+        '#d97706', '#dc2626', '#7c3aed', '#db2777'
+      ];
+      var DEFAULT_FOLDERS = [
+        { id: 'fld-computer', name: 'Computer', color: '#1e3a5f', createdAt: 1 },
+        { id: 'fld-gk', name: 'General Knowledge', color: '#059669', createdAt: 2 },
+        { id: 'fld-reasoning', name: 'Reasoning', color: '#7c3aed', createdAt: 3 },
+        { id: 'fld-maths', name: 'Maths', color: '#d97706', createdAt: 4 },
+        { id: 'fld-hindi', name: 'Hindi', color: '#dc2626', createdAt: 5 },
+        { id: 'fld-english', name: 'English', color: '#0891b2', createdAt: 6 }
+      ];
+
+      var state = {
+        db: null,
+        usingMemory: false,
+        folders: [],
+        files: [],
+        activeView: 'all', // 'all' | 'starred' | folderId
+        search: '',
+        sort: 'newest',
+        layout: 'grid', // 'grid' | 'list'
+        editingFolderId: null,
+        selectedColor: FOLDER_COLORS[0],
+        editingPdfId: null,
+        confirmCallback: null,
+        activeViewerUrl: null,
+        activeViewerFileId: null
+      };
+
+      // DOM refs
+      var el = {
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+        navAll: document.getElementById('navAll'),
+        navStarred: document.getElementById('navStarred'),
+        countAll: document.getElementById('countAll'),
+        countStarred: document.getElementById('countStarred'),
+        folderList: document.getElementById('folderList'),
+        btnAddFolderTop: document.getElementById('btnAddFolderTop'),
+        btnNewFolder: document.getElementById('btnNewFolder'),
+        statFolders: document.getElementById('statFolders'),
+        statFiles: document.getElementById('statFiles'),
+        statSize: document.getElementById('statSize'),
+        statusDot: document.getElementById('statusDot'),
+        statusLabel: document.getElementById('statusLabel'),
+        pageTitle: document.getElementById('pageTitle'),
+        pdfFileInput: document.getElementById('pdfFileInput'),
+        btnUploadPdf: document.getElementById('btnUploadPdf'),
+        searchInput: document.getElementById('searchInput'),
+        sortSelect: document.getElementById('sortSelect'),
+        btnGridView: document.getElementById('btnGridView'),
+        btnListView: document.getElementById('btnListView'),
+        dropzone: document.getElementById('dropzone'),
+        dropzoneTitle: document.getElementById('dropzoneTitle'),
+        dropzoneSubtitle: document.getElementById('dropzoneSubtitle'),
+        fileContainer: document.getElementById('fileContainer'),
+        folderModal: document.getElementById('folderModal'),
+        folderModalTitle: document.getElementById('folderModalTitle'),
+        folderForm: document.getElementById('folderForm'),
+        folderNameInput: document.getElementById('folderNameInput'),
+        colorPicker: document.getElementById('colorPicker'),
+        closeFolderModal: document.getElementById('closeFolderModal'),
+        cancelFolderModal: document.getElementById('cancelFolderModal'),
+        pdfEditModal: document.getElementById('pdfEditModal'),
+        pdfEditForm: document.getElementById('pdfEditForm'),
+        pdfNameInput: document.getElementById('pdfNameInput'),
+        pdfFolderSelect: document.getElementById('pdfFolderSelect'),
+        closePdfEditModal: document.getElementById('closePdfEditModal'),
+        cancelPdfEditModal: document.getElementById('cancelPdfEditModal'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        closeConfirmModal: document.getElementById('closeConfirmModal'),
+        cancelConfirmBtn: document.getElementById('cancelConfirmBtn'),
+        okConfirmBtn: document.getElementById('okConfirmBtn'),
+        viewerModal: document.getElementById('viewerModal'),
+        viewerTitle: document.getElementById('viewerTitle'),
+        viewerFrame: document.getElementById('viewerFrame'),
+        viewerDownloadBtn: document.getElementById('viewerDownloadBtn'),
+        closeViewerModal: document.getElementById('closeViewerModal'),
+        toastWrap: document.getElementById('toastWrap')
+      };
+
+      // Utilities
+      function uid(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function formatDate(ts) {
+        var d = new Date(ts);
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function showToast(msg, isError) {
+        var t = document.createElement('div');
+        t.className = 'toast' + (isError ? ' error' : '');
+        t.textContent = msg;
+        el.toastWrap.appendChild(t);
+        setTimeout(function () {
+          if (t.parentNode) t.parentNode.removeChild(t);
+        }, 2800);
+      }
+
+      function getFolderById(id) {
+        for (var i = 0; i < state.folders.length; i++) {
+          if (state.folders[i].id === id) return state.folders[i];
+        }
+        return null;
+      }
+
+      function getFileById(id) {
+        for (var i = 0; i < state.files.length; i++) {
+          if (state.files[i].id === id) return state.files[i];
+        }
+        return null;
+      }
+
+      // IndexedDB Layer with In-Memory Fallback
+      function openDatabase() {
+        return new Promise(function (resolve) {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          try {
+            var req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains('folders')) {
+                db.createObjectStore('folders', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('files')) {
+                db.createObjectStore('files', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function (e) {
+              resolve(e.target.result);
+            };
+            req.onerror = function () {
+              resolve(null);
+            };
+            req.onblocked = function () {
+              resolve(null);
+            };
+          } catch (err) {
+            resolve(null);
+          }
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise(function (resolve) {
+          if (!state.db) {
+            resolve([]);
+            return;
+          }
+          try {
+            var tx = state.db.transaction(storeName, 'readonly');
+            var req = tx.objectStore(storeName).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { resolve([]); };
+          } catch (e) {
+            resolve([]);
+          }
+        });
+      }
+
+      function dbPut(storeName, record) {
+        return new Promise(function (resolve) {
+          if (!state.db) {
+            resolve(true);
+            return;
+          }
+          try {
+            var tx = state.db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(record);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function dbDelete(storeName, id) {
+        return new Promise(function (resolve) {
+          if (!state.db) {
+            resolve(true);
+            return;
+          }
+          try {
+            var tx = state.db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(id);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      // Init
+      async function init() {
+        renderColorPicker();
+        state.db = await openDatabase();
+
+        if (!state.db) {
+          state.usingMemory = true;
+          el.statusDot.classList.add('memory');
+          el.statusLabel.textContent = 'Session storage (this tab)';
+          state.folders = DEFAULT_FOLDERS.slice();
+          state.files = [];
+        } else {
+          var loadedFolders = await dbGetAll('folders');
+          var loadedFiles = await dbGetAll('files');
+          if (loadedFolders.length === 0) {
+            state.folders = DEFAULT_FOLDERS.slice();
+            for (var i = 0; i < state.folders.length; i++) {
+              await dbPut('folders', state.folders[i]);
+            }
+          } else {
+            state.folders = loadedFolders.sort(function (a, b) {
+              return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+          }
+          state.files = loadedFiles;
+        }
+
+        // Load UI layout preference safely
+        try {
+          var savedLayout = localStorage.getItem('studyvault_layout');
+          if (savedLayout === 'list' || savedLayout === 'grid') {
+            state.layout = savedLayout;
+          }
+        } catch (e) {}
+
+        updateViewButtons();
+        renderAll();
+      }
+
+      // Rendering
+      function renderAll() {
+        renderSidebar();
+        renderHeaderAndDropzone();
+        renderFiles();
+      }
+
+      function renderSidebar() {
+        var totalFiles = state.files.length;
+        var starredCount = state.files.filter(function (f) { return f.starred; }).length;
+        var totalBytes = state.files.reduce(function (sum, f) { return sum + (f.size || 0); }, 0);
+
+        el.countAll.textContent = totalFiles;
+        el.countStarred.textContent = starredCount;
+        el.statFolders.textContent = state.folders.length;
+        el.statFiles.textContent = totalFiles;
+        el.statSize.textContent = formatBytes(totalBytes);
+
+        el.navAll.classList.toggle('active', state.activeView === 'all');
+        el.navStarred.classList.toggle('active', state.activeView === 'starred');
+
+        var html = '';
+        for (var i = 0; i < state.folders.length; i++) {
+          var fld = state.folders[i];
+          var cnt = state.files.filter(function (f) { return f.folderId === fld.id; }).length;
+          var activeCls = state.activeView === fld.id ? ' active' : '';
+          html +=
+            '<div class="folder-row' + activeCls + '">' +
+              '<button type="button" class="nav-item' + activeCls + '" data-folder-id="' + escapeHtml(fld.id) + '">' +
+                '<span class="nav-dot" style="background:' + escapeHtml(fld.color) + '"></span>' +
+                '<span class="nav-label">' + escapeHtml(fld.name) + '</span>' +
+                '<span class="nav-count">' + cnt + '</span>' +
+              '</button>' +
+              '<div class="folder-actions">' +
+                '<button type="button" class="icon-btn-sm" data-rename-folder="' + escapeHtml(fld.id) + '" title="Rename folder" aria-label="Rename folder">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                '</button>' +
+                '<button type="button" class="icon-btn-sm" data-delete-folder="' + escapeHtml(fld.id) + '" title="Delete folder" aria-label="Delete folder">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+        }
+        el.folderList.innerHTML = html;
+      }
+
+      function renderHeaderAndDropzone() {
+        if (state.activeView === 'all') {
+          el.pageTitle.textContent = 'All PDFs';
+          var defaultFld = state.folders[0];
+          el.dropzoneSubtitle.textContent = defaultFld
+            ? 'Files dropped here will be saved in "' + defaultFld.name + '".'
+            : 'Create a subject folder first to organize your PDFs.';
+        } else if (state.activeView === 'starred') {
+          el.pageTitle.textContent = 'Important / Starred';
+          el.dropzoneSubtitle.textContent = 'Files added here will be starred automatically.';
+        } else {
+          var fld = getFolderById(state.activeView);
+          el.pageTitle.textContent = fld ? fld.name : 'Folder';
+          el.dropzoneSubtitle.textContent = fld
+            ? 'PDFs dropped here will be saved directly into "' + fld.name + '".'
+            : 'Select a folder to upload PDFs.';
+        }
+      }
+
+      function getVisibleFiles() {
+        var list = state.files.slice();
+        if (state.activeView === 'starred') {
+          list = list.filter(function (f) { return f.starred; });
+        } else if (state.activeView !== 'all') {
+          list = list.filter(function (f) { return f.folderId === state.activeView; });
+        }
+        var q = state.search.trim().toLowerCase();
+        if (q) {
+          list = list.filter(function (f) {
+            return f.name.toLowerCase().indexOf(q) !== -1;
+          });
+        }
+        if (state.sort === 'newest') {
+          list.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
+        } else if (state.sort === 'oldest') {
+          list.sort(function (a, b) { return (a.addedAt || 0) - (b.addedAt || 0); });
+        } else if (state.sort === 'name') {
+          list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        } else if (state.sort === 'size') {
+          list.sort(function (a, b) { return (b.size || 0) - (a.size || 0); });
+        }
+        return list;
+      }
+
+      function renderFiles() {
+        var items = getVisibleFiles();
+        if (items.length === 0) {
+          var emptyTitle = state.search.trim()
+            ? 'No matching PDFs found'
+            : (state.activeView === 'starred' ? 'No starred PDFs yet' : 'No PDFs in this folder yet');
+          var emptyDesc = state.search.trim()
+            ? 'Try a different keyword or switch to All PDFs.'
+            : 'Upload your study material PDFs to keep them neatly organized by subject.';
+          el.fileContainer.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' +
+                  '<polyline points="14 2 14 8 20 8"></polyline>' +
+                '</svg>' +
+              '</div>' +
+              '<h3>' + escapeHtml(emptyTitle) + '</h3>' +
+              '<p>' + escapeHtml(emptyDesc) + '</p>' +
+              (!state.search.trim()
+                ? '<button type="button" class="btn-primary" data-trigger-upload="1">Add PDF File</button>'
+                : '') +
+            '</div>';
+          return;
+        }
+
+        if (state.layout === 'grid') {
+          var gridHtml = '<div class="pdf-grid">';
+          for (var i = 0; i < items.length; i++) {
+            var file = items[i];
+            var fld = getFolderById(file.folderId);
+            var fldName = fld ? fld.name : 'Unassigned';
+            var fldColor = fld ? fld.color : '#64748b';
+            var starCls = file.starred ? ' starred' : '';
+            var starFill = file.starred ? 'currentColor' : 'none';
+            gridHtml +=
+              '<article class="pdf-card">' +
+                '<div class="card-top">' +
+                  '<div class="pdf-badge-icon">PDF</div>' +
+                  '<button type="button" class="star-btn' + starCls + '" data-toggle-star="' + escapeHtml(file.id) + '" title="Toggle important" aria-label="Toggle star">' +
+                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="' + starFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' +
+                  '</button>' +
+                '</div>' +
+                '<h3 class="pdf-title" data-open-pdf="' + escapeHtml(file.id) + '" title="' + escapeHtml(file.name) + '">' + escapeHtml(file.name) + '</h3>' +
+                '<div class="pdf-meta">' +
+                  '<span class="folder-chip"><span class="chip-dot" style="background:' + escapeHtml(fldColor) + '"></span>' + escapeHtml(fldName) + '</span>' +
+                  '<span>' + escapeHtml(formatBytes(file.size)) + '</span>' +
+                  '<span>' + escapeHtml(formatDate(file.addedAt)) + '</span>' +
+                '</div>' +
+                '<div class="card-actions">' +
+                  '<button type="button" class="btn-open-pdf" data-open-pdf="' + escapeHtml(file.id) + '">Open</button>' +
+                  '<button type="button" class="icon-btn-sm" data-edit-pdf="' + escapeHtml(file.id) + '" title="Rename / Move folder" aria-label="Edit PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn-sm" data-download-pdf="' + escapeHtml(file.id) + '" title="Download PDF" aria-label="Download PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn-sm" data-delete-pdf="' + escapeHtml(file.id) + '" title="Delete PDF" aria-label="Delete PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</article>';
+          }
+          gridHtml += '</div>';
+          el.fileContainer.innerHTML = gridHtml;
+        } else {
+          var tableHtml =
+            '<div class="pdf-list"><table class="pdf-table">' +
+              '<thead><tr>' +
+                '<th>File Name</th><th>Subject Folder</th><th>Size</th><th>Added</th><th style="text-align:right">Actions</th>' +
+              '</tr></thead><tbody>';
+          for (var j = 0; j < items.length; j++) {
+            var rf = items[j];
+            var rfld = getFolderById(rf.folderId);
+            var rname = rfld ? rfld.name : 'Unassigned';
+            var rcolor = rfld ? rfld.color : '#64748b';
+            var rstarCls = rf.starred ? ' starred' : '';
+            var rstarFill = rf.starred ? 'currentColor' : 'none';
+            tableHtml +=
+              '<tr>' +
+                '<td><div class="list-name-cell" data-open-pdf="' + escapeHtml(rf.id) + '">' +
+                  '<span class="pdf-badge-icon" style="width:30px;height:30px;font-size:9.5px">PDF</span>' +
+                  '<span>' + escapeHtml(rf.name) + '</span>' +
+                '</div></td>' +
+                '<td><span class="folder-chip"><span class="chip-dot" style="background:' + escapeHtml(rcolor) + '"></span>' + escapeHtml(rname) + '</span></td>' +
+                '<td>' + escapeHtml(formatBytes(rf.size)) + '</td>' +
+                '<td>' + escapeHtml(formatDate(rf.addedAt)) + '</td>' +
+                '<td><div class="list-actions">' +
+                  '<button type="button" class="star-btn' + rstarCls + '" data-toggle-star="' + escapeHtml(rf.id) + '" title="Toggle important" aria-label="Toggle star">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + rstarFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn-sm" data-edit-pdf="' + escapeHtml(rf.id) + '" title="Rename / Move" aria-label="Edit PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn-sm" data-download-pdf="' + escapeHtml(rf.id) + '" title="Download" aria-label="Download PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn-sm" data-delete-pdf="' + escapeHtml(rf.id) + '" title="Delete" aria-label="Delete PDF">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                  '</button>' +
+                '</div></td>' +
+              '</tr>';
+          }
+          tableHtml += '</tbody></table></div>';
+          el.fileContainer.innerHTML = tableHtml;
+        }
+      }
+
+      function renderColorPicker() {
+        var html = '';
+        for (var i = 0; i < FOLDER_COLORS.length; i++) {
+          var c = FOLDER_COLORS[i];
+          var cls = c === state.selectedColor ? ' selected' : '';
+          html += '<button type="button" class="color-swatch' + cls + '" data-color="' + c + '" style="background:' + c + '" aria-label="Choose color ' + c + '"></button>';
+        }
+        el.colorPicker.innerHTML = html;
+      }
+
+      function updateViewButtons() {
+        el.btnGridView.classList.toggle('active', state.layout === 'grid');
+        el.btnListView.classList.toggle('active', state.layout === 'list');
+      }
+
+      function closeMobileSidebar() {
+        el.sidebar.classList.remove('open');
+        el.sidebarBackdrop.classList.remove('open');
+      }
+
+      // Upload Handler
+      async function handleUploadFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        if (state.folders.length === 0) {
+          var fallbackFolder = { id: uid('fld'), name: 'General', color: FOLDER_COLORS[0], createdAt: Date.now() };
+          state.folders.push(fallbackFolder);
+          await dbPut('folders', fallbackFolder);
+        }
+
+        var targetFolderId = (state.activeView !== 'all' && state.activeView !== 'starred' && getFolderById(state.activeView))
+          ? state.activeView
+          : state.folders[0].id;
+        var markStarred = state.activeView === 'starred';
+        var addedCount = 0;
+        var skippedCount = 0;
+
+        for (var i = 0; i < fileList.length; i++) {
+          var f = fileList[i];
+          var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+          if (!isPdf) {
+            skippedCount++;
+            continue;
+          }
+          var record = {
+            id: uid('pdf'),
+            name: f.name,
+            folderId: targetFolderId,
+            size: f.size,
+            addedAt: Date.now() + i,
+            starred: markStarred,
+            blob: f
+          };
+          state.files.push(record);
+          await dbPut('files', record);
+          addedCount++;
+        }
+
+        el.pdfFileInput.value = '';
+        renderAll();
+
+        if (addedCount > 0) {
+          var targetFld = getFolderById(targetFolderId);
+          showToast(addedCount + ' PDF' + (addedCount > 1 ? 's' : '') + ' saved in ' + (targetFld ? targetFld.name : 'folder'));
+        }
+        if (skippedCount > 0) {
+          showToast(skippedCount + ' non-PDF file(s) skipped', true);
+        }
+      }
+
+      // Modals
+      function openFolderModal(folderId) {
+        state.editingFolderId = folderId || null;
+        if (folderId) {
+          var fld = getFolderById(folderId);
+          if (!fld) return;
+          el.folderModalTitle.textContent = 'Rename Folder';
+          el.folderNameInput.value = fld.name;
+          state.selectedColor = fld.color;
+        } else {
+          el.folderModalTitle.textContent = 'New Subject Folder';
+          el.folderNameInput.value = '';
+          state.selectedColor = FOLDER_COLORS[state.folders.length % FOLDER_COLORS.length];
+        }
+        renderColorPicker();
+        el.folderModal.classList.add('open');
+        setTimeout(function () { el.folderNameInput.focus(); }, 50);
+      }
+
+      function closeFolderModal() {
+        el.folderModal.classList.remove('open');
+        state.editingFolderId = null;
+      }
+
+      function openPdfEditModal(fileId) {
+        var file = getFileById(fileId);
+        if (!file) return;
+        state.editingPdfId = fileId;
+        el.pdfNameInput.value = file.name;
+
+        var opts = '';
+        for (var i = 0; i < state.folders.length; i++) {
+          var fld = state.folders[i];
+          var sel = fld.id === file.folderId ? ' selected' : '';
+          opts += '<option value="' + escapeHtml(fld.id) + '"' + sel + '>' + escapeHtml(fld.name) + '</option>';
+        }
+        el.pdfFolderSelect.innerHTML = opts;
+        el.pdfEditModal.classList.add('open');
+        setTimeout(function () { el.pdfNameInput.focus(); }, 50);
+      }
+
+      function closePdfEditModal() {
+        el.pdfEditModal.classList.remove('open');
+        state.editingPdfId = null;
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        state.confirmCallback = onConfirm;
+        el.confirmModal.classList.add('open');
+      }
+
+      function closeConfirm() {
+        el.confirmModal.classList.remove('open');
+        state.confirmCallback = null;
+      }
+
+      function openViewer(fileId) {
+        var file = getFileById(fileId);
+        if (!file || !file.blob) {
+          showToast('File preview is unavailable.', true);
+          return;
+        }
+        if (state.activeViewerUrl) {
+          URL.revokeObjectURL(state.activeViewerUrl);
+        }
+        var url = URL.createObjectURL(file.blob);
+        state.activeViewerUrl = url;
+        state.activeViewerFileId = fileId;
+        el.viewerTitle.textContent = file.name;
+        el.viewerFrame.src = url;
+        el.viewerModal.classList.add('open');
+      }
+
+      function closeViewer() {
+        el.viewerModal.classList.remove('open');
+        el.viewerFrame.src = 'about:blank';
+        if (state.activeViewerUrl) {
+          URL.revokeObjectURL(state.activeViewerUrl);
+          state.activeViewerUrl = null;
+        }
+        state.activeViewerFileId = null;
+      }
+
+      function downloadPdf(fileId) {
+        var file = getFileById(fileId);
+        if (!file || !file.blob) return;
+        var url = URL.createObjectURL(file.blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = file.name.toLowerCase().endsWith('.pdf') ? file.name : file.name + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      // Event Bindings
+      el.mobileMenuBtn.addEventListener('click', function () {
+        el.sidebar.classList.toggle('open');
+        el.sidebarBackdrop.classList.toggle('open');
+      });
+
+      el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      el.navAll.addEventListener('click', function () {
+        state.activeView = 'all';
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      el.navStarred.addEventListener('click', function () {
+        state.activeView = 'starred';
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      el.btnAddFolderTop.addEventListener('click', function () { openFolderModal(null); });
+      el.btnNewFolder.addEventListener('click', function () { openFolderModal(null); });
+
+      el.folderList.addEventListener('click', function (e) {
+        var renameBtn = e.target.closest('[data-rename-folder]');
+        if (renameBtn) {
+          e.stopPropagation();
+          openFolderModal(renameBtn.getAttribute('data-rename-folder'));
+          return;
+        }
+        var deleteBtn = e.target.closest('[data-delete-folder]');
+        if (deleteBtn) {
+          e.stopPropagation();
+          var fid = deleteBtn.getAttribute('data-delete-folder');
+          var fld = getFolderById(fid);
+          if (!fld) return;
+          var count = state.files.filter(function (f) { return f.folderId === fid; }).length;
+          var msg = count > 0
+            ? 'Delete folder "' + fld.name + '" and its ' + count + ' PDF(s)? This cannot be undone.'
+            : 'Delete empty folder "' + fld.name + '"?';
+          openConfirm('Delete Folder', msg, async function () {
+            var toRemove = state.files.filter(function (f) { return f.folderId === fid; });
+            for (var k = 0; k < toRemove.length; k++) {
+              await dbDelete('files', toRemove[k].id);
+            }
+            state.files = state.files.filter(function (f) { return f.folderId !== fid; });
+            state.folders = state.folders.filter(function (f) { return f.id !== fid; });
+            await dbDelete('folders', fid);
+            if (state.activeView === fid) state.activeView = 'all';
+            renderAll();
+            showToast('Folder "' + fld.name + '" deleted');
+          });
+          return;
+        }
+        var folderBtn = e.target.closest('[data-folder-id]');
+        if (folderBtn) {
+          state.activeView = folderBtn.getAttribute('data-folder-id');
+          closeMobileSidebar();
+          renderAll();
+        }
+      });
+
+      el.colorPicker.addEventListener('click', function (e) {
+        var sw = e.target.closest('[data-color]');
+        if (!sw) return;
+        state.selectedColor = sw.getAttribute('data-color');
+        renderColorPicker();
+      });
+
+      el.closeFolderModal.addEventListener('click', closeFolderModal);
+      el.cancelFolderModal.addEventListener('click', closeFolderModal);
+
+      el.folderForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var name = el.folderNameInput.value.trim();
+        if (!name) return;
+
+        if (state.editingFolderId) {
+          var existing = getFolderById(state.editingFolderId);
+          if (existing) {
+            existing.name = name;
+            existing.color = state.selectedColor;
+            await dbPut('folders', existing);
+            showToast('Folder updated');
+          }
+        } else {
+          var newFld = {
+            id: uid('fld'),
+            name: name,
+            color: state.selectedColor,
+            createdAt: Date.now()
+          };
+          state.folders.push(newFld);
+          await dbPut('folders', newFld);
+          state.activeView = newFld.id;
+          showToast('Folder "' + name + '" created');
+        }
+        closeFolderModal();
+        renderAll();
+      });
+
+      el.btnUploadPdf.addEventListener('click', function () {
+        el.pdfFileInput.click();
+      });
+
+      el.dropzone.addEventListener('click', function () {
+        el.pdfFileInput.click();
+      });
+
+      el.dropzone.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.pdfFileInput.click();
+        }
+      });
+
+      el.pdfFileInput.addEventListener('change', function (e) {
+        handleUploadFiles(e.target.files);
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        el.dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          el.dropzone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evName) {
+        el.dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          el.dropzone.classList.remove('dragover');
+        });
+      });
+
+      el.dropzone.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleUploadFiles(e.dataTransfer.files);
+        }
+      });
+
+      el.searchInput.addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderFiles();
+      });
+
+      el.sortSelect.addEventListener('change', function (e) {
+        state.sort = e.target.value;
+        renderFiles();
+      });
+
+      el.btnGridView.addEventListener('click', function () {
+        state.layout = 'grid';
+        try { localStorage.setItem('studyvault_layout', 'grid'); } catch (e) {}
+        updateViewButtons();
+        renderFiles();
+      });
+
+      el.btnListView.addEventListener('click', function () {
+        state.layout = 'list';
+        try { localStorage.setItem('studyvault_layout', 'list'); } catch (e) {}
+        updateViewButtons();
+        renderFiles();
+      });
+
+      // File Container Event Delegation
+      el.fileContainer.addEventListener('click', async function (e) {
+        if (e.target.closest('[data-trigger-upload]')) {
+          el.pdfFileInput.click();
+          return;
+        }
+        var starBtn = e.target.closest('[data-toggle-star]');
+        if (starBtn) {
+          var sid = starBtn.getAttribute('data-toggle-star');
+          var sf = getFileById(sid);
+          if (sf) {
+            sf.starred = !sf.starred;
+            await dbPut('files', sf);
+            renderAll();
+          }
+          return;
+        }
+        var openBtn = e.target.closest('[data-open-pdf]');
+        if (openBtn) {
+          openViewer(openBtn.getAttribute('data-open-pdf'));
+          return;
+        }
+        var editBtn = e.target.closest('[data-edit-pdf]');
+        if (editBtn) {
+          openPdfEditModal(editBtn.getAttribute('data-edit-pdf'));
+          return;
+        }
+        var dlBtn = e.target.closest('[data-download-pdf]');
+        if (dlBtn) {
+          downloadPdf(dlBtn.getAttribute('data-download-pdf'));
+          return;
+        }
+        var delBtn = e.target.closest('[data-delete-pdf]');
+        if (delBtn) {
+          var did = delBtn.getAttribute('data-delete-pdf');
+          var df = getFileById(did);
+          if (!df) return;
+          openConfirm('Delete PDF', 'Delete "' + df.name + '" from StudyVault?', async function () {
+            state.files = state.files.filter(function (f) { return f.id !== did; });
+            await dbDelete('files', did);
+            renderAll();
+            showToast('PDF deleted');
+          });
+        }
+      });
+
+      el.closePdfEditModal.addEventListener('click', closePdfEditModal);
+      el.cancelPdfEditModal.addEventListener('click', closePdfEditModal);
+
+      el.pdfEditForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var file = getFileById(state.editingPdfId);
+        if (!file) return;
+        var newName = el.pdfNameInput.value.trim();
+        if (!newName) return;
+        file.name = newName;
+        file.folderId = el.pdfFolderSelect.value;
+        await dbPut('files', file);
+        closePdfEditModal();
+        renderAll();
+        showToast('PDF updated');
+      });
+
+      el.closeConfirmModal.addEventListener('click', closeConfirm);
+      el.cancelConfirmBtn.addEventListener('click', closeConfirm);
+      el.okConfirmBtn.addEventListener('click', function () {
+        var cb = state.confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      el.closeViewerModal.addEventListener('click', closeViewer);
+      el.viewerDownloadBtn.addEventListener('click', function () {
+        if (state.activeViewerFileId) downloadPdf(state.activeViewerFileId);
+      });
+
+      // Close modals on Escape or backdrop click
+      [el.folderModal, el.pdfEditModal, el.confirmModal, el.viewerModal].forEach(function (m) {
+        m.addEventListener('click', function (e) {
+          if (e.target === m) {
+            if (m === el.folderModal) closeFolderModal();
+            else if (m === el.pdfEditModal) closePdfEditModal();
+            else if (m === el.confirmModal) closeConfirm();
+            else if (m === el.viewerModal) closeViewer();
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeFolderModal();
+          closePdfEditModal();
+          closeConfirm();
+          closeViewer();
+        }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
